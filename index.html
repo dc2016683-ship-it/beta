@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Candidatos para jugar el juego en beta</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#2a1240;--panel:#3a1a57;--ink:#fff4fb;--muted:#c9a9e0;--pink:#ff4f9a;--mint:#5ff0c4;--yellow:#ffd23f;--track:#1d0b2e}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:ui-rounded,"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;display:flex;justify-content:center;padding:28px 18px 48px}
+main{width:100%;max-width:520px}
+.top{display:flex;justify-content:flex-end}
+.lang{padding:8px 16px;font-size:15px}
+h1{font-size:clamp(30px,8vw,46px);line-height:1.1;text-transform:uppercase;margin:8px 0 28px;letter-spacing:-.01em;text-align:center;color:var(--yellow);text-shadow:3px 3px 0 var(--pink)}
+.counter{text-align:center}
+.label{font-size:20px;color:var(--muted);margin:0 0 4px}
+.num{font-size:clamp(56px,18vw,96px);font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+.num span{color:var(--muted);font-size:.5em}
+.bar{height:22px;border-radius:99px;background:var(--track);margin:18px 0 32px;overflow:hidden;border:3px solid var(--track)}
+.bar div{height:100%;width:0;border-radius:99px;transition:width .25s;
+background:repeating-linear-gradient(-45deg,var(--pink) 0 14px,#fff 14px 28px)}
+.block{background:var(--panel);border-radius:20px;padding:22px;margin-bottom:16px}
+.block p{margin:0 0 16px;font-size:18px;line-height:1.4}
+.btn{display:inline-block;padding:14px 24px;border-radius:14px;font:inherit;font-weight:800;font-size:18px;text-decoration:none;border:0;cursor:pointer;background:var(--mint);color:#13202a}
+.btn:focus-visible,input:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.btn.pink{background:var(--pink);color:#fff}
+.btn.dark{background:var(--track);color:var(--ink)}
+.owner{margin-top:36px;text-align:center}
+.owner label{display:block;color:var(--muted);font-size:14px;margin-bottom:8px}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+input{font:inherit;padding:12px 14px;border-radius:12px;border:2px solid var(--panel);background:var(--track);color:var(--ink);width:170px}
+#tools{display:none;margin-top:18px}
+#tools.on{display:block}
+#tools .row{margin-bottom:12px}
+#err{color:var(--yellow);font-size:14px;min-height:20px;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><button class="btn dark lang" id="lang">English</button></div>
+  <h1 data-i="title">Candidatos para jugar el juego en beta</h1>
+
+  <section class="counter">
+    <p class="label" data-i="joined">Entrados</p>
+    <div class="num"><b id="n">0</b><span>/1000</span></div>
+    <div class="bar"><div id="bar"></div></div>
+  </section>
+
+  <section class="block">
+    <p data-i="roblox">Al llegar a 1000 el juego de Roblox será publicado para todas las edades.</p>
+    <a class="btn pink" data-i="robloxBtn" href="https://www.roblox.com/share?code=f3e4f1ada2998b4cbce4f4d0f10e53a7&type=ExperienceDetails&stamp=1797643833285" target="_blank" rel="noopener">Ver el juego en Roblox</a>
+  </section>
+
+  <section class="block">
+    <p data-i="group">Entrar al grupo de candidatos y jugar el juego antes de tiempo.</p>
+    <a class="btn" data-i="join" href="https://discord.gg/XrHQ2Ve2M5" target="_blank" rel="noopener">Entrar</a>
+  </section>
+
+  <section class="owner">
+    <label for="code" data-i="ownerCode">Código de dueño</label>
+    <div class="row">
+      <input id="code" type="password" inputmode="numeric" autocomplete="off" placeholder="Código" data-ph="codePh">
+      <button class="btn dark" id="go" data-i="accept">Aceptar</button>
+    </div>
+    <div id="err"></div>
+
+    <div id="tools">
+      <div class="row">
+        <button class="btn" id="plus">+1</button>
+        <button class="btn dark" id="minus">−1</button>
+      </div>
+      <div class="row">
+        <input id="setv" type="number" min="0" max="1000" placeholder="Número" data-ph="numPh">
+        <button class="btn dark" id="set" data-i="setNum">Cambiar número</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const MAX = 1000;
+const SECRET = "12072013"; // código de dueño (sin espacios)
+let n = 0, lang = "es", errKey = "";
+const $ = id => document.getElementById(id);
+
+const T = {
+  es: {
+    title: "Candidatos para jugar el juego en beta", joined: "Entrados",
+    roblox: "Al llegar a 1000 el juego de Roblox será publicado para todas las edades.",
+    robloxBtn: "Ver el juego en Roblox",
+    group: "Entrar al grupo de candidatos y jugar el juego antes de tiempo.", join: "Entrar",
+    ownerCode: "Código de dueño", accept: "Aceptar", setNum: "Cambiar número",
+    codePh: "Código", numPh: "Número", bad: "Código incorrecto.", btn: "English"
+  },
+  en: {
+    title: "Candidates to play the beta game", joined: "Joined",
+    roblox: "When it reaches 1000, the Roblox game will be released for all ages.",
+    robloxBtn: "See the game on Roblox",
+    group: "Join the candidates group and play the game early.", join: "Join",
+    ownerCode: "Owner code", accept: "Accept", setNum: "Change number",
+    codePh: "Code", numPh: "Number", bad: "Incorrect code.", btn: "Español"
+  }
+};
+
+function applyLang() {
+  const t = T[lang];
+  document.documentElement.lang = lang;
+  document.title = t.title;
+  document.querySelectorAll("[data-i]").forEach(el => el.textContent = t[el.dataset.i]);
+  document.querySelectorAll("[data-ph]").forEach(el => el.placeholder = t[el.dataset.ph]);
+  $("lang").textContent = t.btn;
+  $("err").textContent = errKey ? t[errKey] : "";
+  try { localStorage.setItem("candidatos-lang", lang); } catch (e) {}
+}
+
+try {
+  const s = parseInt(localStorage.getItem("candida-n"), 10); if (s >= 0 && s <= MAX) n = s;
+  const l = localStorage.getItem("candidatos-lang"); if (l === "en" || l === "es") lang = l;
+} catch (e) {}
+
+function render() {
+  $("n").textContent = n;
+  $("bar").style.width = (n / MAX * 100) + "%";
+  try { localStorage.setItem("candida-n", n); } catch (e) {}
+}
+function change(v) { n = Math.min(MAX, Math.max(0, v)); render(); }
+
+function unlock() {
+  const typed = $("code").value.replace(/\s+/g, "");
+  if (typed === SECRET) {
+    $("tools").classList.add("on");
+    errKey = "";
+    $("code").value = "";
+    try { sessionStorage.setItem("candida-owner", "1"); } catch (e) {}
+  } else {
+    errKey = "bad";
+  }
+  applyLang();
+}
+
+$("lang").onclick = () => { lang = lang === "es" ? "en" : "es"; applyLang(); };
+$("go").onclick = unlock;
+$("code").addEventListener("keydown", e => { if (e.key === "Enter") unlock(); });
+$("plus").onclick = () => change(n + 1);
+$("minus").onclick = () => change(n - 1);
+$("set").onclick = () => { const v = parseInt($("setv").value, 10); if (!isNaN(v)) change(v); };
+
+try { if (sessionStorage.getItem("candida-owner") === "1") $("tools").classList.add("on"); } catch (e) {}
+render();
+applyLang();
+</script>
+</body>
+</html>
